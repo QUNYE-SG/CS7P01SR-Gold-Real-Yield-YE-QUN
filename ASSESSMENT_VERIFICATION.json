@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "verified_at": "2026-12-07T10:33:36.405650+00:00",
+  "input_sha256": "a2ce326893b0bf90d914adc00d82b6cf6aeee0da03ff23060ee57343b1dca3da",
+  "input_rows": 2863,
+  "input_first": "2015-10-02",
+  "input_last": "2026-11-03",
+  "common_ab_count": 330,
+  "group_counts": {
+    "positive": 16,
+    "negative": 31,
+    "non_extreme": 283,
+    "unavailable": 0
+  },
+  "historical_combinations_checked": 20,
+  "mode": "full",
+  "offline": true,
+  "live_system_updated": false,
+  "limitations": "Retrospective study; not prospective trading evidence or a release-timing audit.",
+  "svr_metric_values_checked": 152,
+  "bootstrap_values_checked": 6,
+  "independent_verification": {
+    "status": "passed",
+    "independent_metric_and_prediction_checks": 94,
+    "unique_prediction_origins": 1765,
+    "protected_files": 12,
+    "limitations": "Does not verify historical release timestamps, vintages or real trading performance"
+  },
+  "versions": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "sklearn": "1.8.0",
+    "joblib": "1.5.3"
+  },
+  "usable_svr_samples": 2842,
+  "primary_mae_difference": 0.010016977705878739
+}

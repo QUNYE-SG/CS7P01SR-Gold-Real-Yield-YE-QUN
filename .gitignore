@@ -6,14 +6,18 @@
 *.key
 *.p12
 *.pfx
-# Data, generated reports and private notification state
+# Live state and generated artifacts
 data/
 output/
 tests/fixtures/
 *.csv
+!dissertation_frozen.csv
+!expected_svr_metrics.csv
+!expected_historical_20.csv
+*.joblib
 *.log
 *.zip
-# Runtime/editor files
+protected_before.json
 __pycache__/
 *.py[cod]
 .venv/

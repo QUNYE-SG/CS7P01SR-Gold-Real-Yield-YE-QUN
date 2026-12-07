@@ -1,0 +1,16 @@
+[
+  {
+    "comparator": "svr_price",
+    "mean_mae_difference": 0.010016977705878739,
+    "lower": -0.006869346872423555,
+    "upper": 0.027869036882286296,
+    "interpretation": "Descriptive paired block interval; not preregistered confirmation"
+  },
+  {
+    "comparator": "zero",
+    "mean_mae_difference": 0.010638227208940478,
+    "lower": -0.001797511672495561,
+    "upper": 0.024294385467255132,
+    "interpretation": "Descriptive paired block interval; not preregistered confirmation"
+  }
+]

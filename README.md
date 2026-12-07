@@ -1,133 +1,104 @@
 # Gold and US Ten-Year Real Yield Signal System
 
-CS7P01SR dissertation project, YE QUN.
+**CS7P01SR dissertation assessment — YE QUN**
 
-**Design and Historical Evaluation of a Gold and US Ten-Year Real Yield Signal System**
+This repository supports *Design and Historical Evaluation of a Gold and US Ten-Year Real Yield Signal System*. It contains two separate retrospective studies: a transparent rule-based historical signal analysis and an independent support vector regression (SVR) experiment testing whether lagged real-yield features add predictive value to gold-price features.
 
-## Repository status
+The assessment entry point is **`reproduce.py`**. It is fully offline after dependency installation: no Interactive Brokers/TWS connection, FRED API key, live quote, email service or paid subscription is needed. It does not update the operational system. The dissertation is submitted separately; signed student/supervision/ethics forms are deliberately not included here.
 
-This repository provides a source-only review snapshot of the existing V2 system.
-The author has chosen public source-code access. Public access to this repository
-does not mean that a live dashboard or trading service has been deployed.
-This is not the completed dissertation or a self-contained historical-data package.
-The separate CS7003SR XGBoost coursework is not included.
+## Quick start (Python 3.12)
 
-The application Python files and Windows launchers are unchanged copies of V2.
-Email literals in two test files were consistently replaced with example.invalid
-addresses. No signal rules or thresholds were changed. The live V2 installation
-and its market history were not modified during preparation or verification.
+Download the repository using **Code → Download ZIP**, extract it, and open a terminal in the extracted folder; alternatively clone this repository. Do not run from inside the ZIP archive.
 
-Excluded from this repository:
+Windows PowerShell:
 
-- Real credentials, `.env`, account records and private notification settings.
-- Market-data CSV files, the historical regression fixture and generated results.
-- Notification state, logs and backups.
-
-Never upload the live V2 folder or a real `.env` file. The `.env.example` file is
-an empty configuration template, not a usable API key. The `.gitignore` file is
-a precaution, not a substitute for inspecting files selected for browser upload.
-
-## Main entry points
-
-| File | Purpose |
-| --- | --- |
-| `analysis.py` | CSV validation, A+B candidates, deduplication and correlation classification |
-| `build_top2_package.py` | Current offline evaluation: all 20 group/horizon comparisons |
-| `v2_pages.py`, `v2_commercial.py` | Research and demonstration page generation |
-| `v2_i18n.py` | English and Chinese page support |
-| `v2_signal_calendar.py`, `v2_sample_summary.py` | Calendar and sample summaries |
-| `update_v2_data.py` | Optional live IBKR/FRED data update |
-| `signal_notifications.py`, `alerting.py` | Forecast and notification helpers |
-| `app.py` | Earlier application interface; not the current 20-comparison entry point |
-| `tests/` | Original test source, with test email addresses anonymised where needed |
-
-## Method
-
-1. A: the actual real yield exceeds its value five gold sessions earlier.
-2. B: the current gold close exceeds the minimum close in the preceding five sessions.
-3. Deduplicate A+B candidates with a minimum five-session gap, then classify the
-   five-session raw-level Pearson correlation: positive >= +0.80 or negative <= -0.80.
-
-Evaluate horizons 1 to 10 separately for each extreme group, producing 20
-comparisons. Historical comparisons use common samples with all ten subsequent
-sessions observed. An outcome is up when the Nth subsequent session close exceeds
-the first subsequent session open. These are historical gross outcomes, not
-guaranteed future probabilities or returns after transaction costs. Horizons in
-the same group share events and their sample counts must not be added together.
-
-Before 2 October 2026, V2 preserves the original TradingView/OANDA history and
-exported correlation values. From that boundary, gold uses IBKR XAUUSD MIDPOINT
-daily bars and yields use FRED DFII10. For correlation, each gold date is paired
-with the latest formal FRED observation strictly earlier than that gold date,
-using the full FRED observation calendar. Carried values retain their observation dates.
-
-## Offline reproduction
-
-Use Python 3.10 or newer. Verification described below used Python 3.14.
-Offline analysis uses the standard library and does not require TWS or credentials.
-
-**The data are not included. Downloading this repository alone is insufficient
-to reproduce the full historical results or run the entire test suite.**
-Obtain an authorised copy through an agreed assessment channel and place these
-files under the repository root:
-
-```text
-data/market_data.csv
-data/market_data_pine5_raw_recalc_preview.csv
-tests/fixtures/v2_legacy_same_day_20261002.csv
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -B -m unittest test_assessment -v
+.\.venv\Scripts\python.exe -B reproduce.py
 ```
 
-The first file is the preserved original export. The second is the current
-analysis input. The third is a frozen legacy layout-regression fixture, not the
-corrected current ranking. No redistribution rights for third-party data are
-implied. Do not describe synthetic replacements as the project's historical evidence.
+macOS/Linux (with Python 3.12 installed):
 
-From the repository root, with the authorised data in place:
-
-```text
-python -B build_top2_package.py
-python -B -m unittest discover -s tests -v
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -B -m unittest test_assessment -v
+.venv/bin/python -B reproduce.py
 ```
 
-Build before testing because some tests inspect generated pages.
-Open `output/top2_pine5_20261004/index_en.html` for the English entry page, or
-`output/top2_pine5_20261004/index.html` for Chinese. The build also produces
-`ranking_20.csv`, `eligible_70_plus.csv`, `signal_details.csv` and a result ZIP.
+All five scientific dependencies, including transitive dependencies, are pinned exactly in `requirements.txt`: NumPy 2.3.5, SciPy 1.16.3, scikit-learn 1.8.0, joblib 1.5.3 and threadpoolctl 3.6.0. Python 3.12.14 was used for the original frozen experiment. Do not install unrelated packages into this environment.
 
-## Local verification on 28 October 2026
+For the rule-based study alone, no third-party packages are required:
 
-The distributed source ZIP was extracted into an independent local folder and
-supplied with the existing authorised local data. No live update was performed.
+```sh
+python -B reproduce.py --historical-only
+```
 
-- Dataset: 2,858 daily rows, 2 October 2015 to 27 October 2026.
-- Build completed successfully and generated all six Chinese/English pages.
-- All **100 tests passed**, with no failures, errors or skipped tests.
-- All 20 comparison rows matched the existing V2 result table.
-- The packaged input CSV matched the local analysis input byte for byte.
-- All six pages loaded in an isolated browser without JavaScript exceptions,
-  broken images or missing local file links in the checks performed.
-- V2 source files and historical data remained unchanged.
+After setup, Windows users can also double-click `RUN_ASSESSMENT.bat`. Each run uses a new timestamped directory under `output/`. An explicit `--output NEW_DIRECTORY` is supported; existing results are never overwritten. A missing or changed frozen input causes an error, not a silent fallback or a misleading “no signal” result.
 
-The successful test run used a temporary directory inside the verification
-workspace. Network connections were blocked during Python verification and
-external HTTP requests were blocked during browser checks. This was local
-offline verification, not GitHub Actions, a live brokerage test or a mail-delivery test.
-These results apply to the stated source/data snapshot, not all future updates.
+## What is reproduced?
 
-## Optional live updates and alerts
+| Component | Input/method | Expected evidence |
+|---|---|---|
+| Historical rules | A+B candidates, five-session spacing, correlation thresholds ±0.80; both extreme groups at horizons 1–10 | All 20 combinations, 330 common complete A+B events, including 16 positive and 31 negative extreme events |
+| SVR comparison | Seven price features versus seven price plus three lagged yield features; zero and training-mean baselines | 32 model/period metric records, 2,842 usable samples, 733 reserved-period samples |
+| Independent verification | Reconstruct MAE/RMSE and selected feature vectors/predictions; compare to frozen reference results | `independent_verification.json`, `verification.json` |
+| Uncertainty | Paired circular 20-row block bootstrap, 2,000 draws, seed 20261104 | Two paired MAE-difference intervals |
 
-Live updates additionally require the official IBKR TWS API Python package
-(`ibapi`), an already logged-in TWS kept in API read-only mode, the required data
-permissions and a personal FRED key stored only in a local `.env`.
-The default endpoint is `127.0.0.1:7496`. The program does not place trading orders.
-Do not run live updates merely to review source code or evaluate offline results.
+Main outputs in `output/<run>/`:
 
-Notification delivery is not configured in this source snapshot. Preparing,
-uploading or offline-testing these files does not send live alerts.
+- `historical/research_dashboard_en.html`: English interactive historical dashboard. Open locally in a browser; corresponding Chinese and presentation pages are also generated.
+- `historical/ranking_20.csv`: all historical strategy combinations.
+- `historical/signal_details.csv`: per-event entry/exit results.
+- `svr/metrics.csv`, `svr/fit_periods.csv`, `svr/paired_uncertainty.json`: model results and boundaries.
+- `verification.json`: final pass report; full runs check historical counts/proportions, model metrics, uncertainty and independently reconstructed predictions.
+- Models and row-level predictions remain local generated outputs. The legacy `PRIVATE_` output prefix is retained for compatibility; it does not indicate that the publicly provided frozen input is hidden.
 
-## Academic scope
+## Frozen data and provenance
 
-The dissertation must distinguish existing V2 implementation from subsequent
-evaluation work, acknowledge external sources and describe development assistance
-accurately. Public code access does not replace the dissertation, its historical
-data access arrangements or any other assessment requirements.
+`dissertation_frozen.csv` is the owner-approved public research snapshot: **2,863 rows, 2015-10-02 through 2026-11-03**. It is not current market data.
+
+SHA-256:
+
+```text
+a2ce326893b0bf90d914adc00d82b6cf6aeee0da03ff23060ee57343b1dca3da
+```
+
+Before 2026-10-02, historical gold prices/correlation originate from the TradingView/OANDA export. From the source switch, gold OHLC uses IBKR XAUUSD MIDPOINT and real yield uses FRED DFII10. The snapshot retains provider/source and observation-date columns where available; earlier exported rows do not contain a complete release-date audit. The historical correlation series preserves the original pre-switch exported indicator rather than pretending to recompute all history from one uniform provider. MIDPOINT is not an executable bid/ask price. DFII10 is a real yield, not the nominal US ten-year Treasury yield.
+
+The older root `market_data_pine5_raw_recalc_preview.csv` is an earlier operational export, **not** the dissertation input. The assessment runner never substitutes it for `dissertation_frozen.csv`. Blank yield cells in the frozen historical experiment are past-only forward-filled under the original protocol; a carried value is not a newly published daily observation. This retrospective protocol is deliberately kept separate from later, stricter daily monitoring rules.
+
+Underlying market series remain subject to their providers' terms. Inclusion here records the research owner's publication instruction, not a new licence or warranty for third-party market data. No claim is made that mixed-source history is point-in-time/vintage-clean.
+
+## Methods and result interpretation
+
+Historical A: real yield is higher than five gold sessions earlier. B: gold close is above the lowest close in the preceding five sessions. A+B candidates are spaced by at least five sessions **before** correlation classification. Positive/negative extreme thresholds are inclusive at +0.80/-0.80. All horizons share events with a complete ten-session forward window. Entry is next-session open; exit is the Nth following session's close. A win means exit exceeds entry, before costs. Historical proportions are not calibrated forecasts or guaranteed future probabilities.
+
+SVR predicts `100 * log(next close / next open)`, in percentage points. Feature/target scalers are fit only on training rows. Development evaluation covers 2020–2023; the reserved 2024–2026 model is fit only before 2024 and is not refit using reserved labels. Parameters are fixed (RBF, C=1, epsilon=0.1, gamma=scale). Yield features use a two-gold-row lag, **an assumption rather than proof of release-time availability**.
+
+The frozen reserved-period MAE is approximately **0.953056** for price-only SVR and **0.963073** for price-plus-yield SVR. The additional yield features therefore **did not improve MAE**: full minus price-only is +0.010017 percentage points, with a descriptive 95% block-bootstrap interval approximately [-0.006869, +0.027869]. This negative finding is retained.
+
+These are exploratory retrospective evaluations using previously inspected history, not an untouched prospective holdout. There is no trading-cost model, causal claim, live execution or claim of general model superiority.
+
+## Repository map and legacy operational code
+
+| Files | Role |
+|---|---|
+| `reproduce.py`, `test_assessment.py`, `RUN_ASSESSMENT.bat` | Self-contained offline assessment path |
+| `svr_experiment.py`, `verify_svr.py` | Frozen independent model experiment and reconstruction |
+| `analysis.py`, `build_top2_package.py`, `v2_*.py` | Historical rules, rankings and bilingual dashboards |
+| `dissertation_frozen.csv`, `expected_*.csv`, `expected_uncertainty.json` | Input and frozen comparison evidence |
+| `requirements.txt`, `.python-version`, `AGENTS.md` | Reproducible environment and maintenance boundaries |
+| `update_v2_data.py`, daily-update launchers, notification modules, `app.py`, `tests/` | Preserved earlier operational prototype, **not the assessment entry point** |
+
+Do not use `RUN_DAILY_UPDATE.bat` for assessment. The earlier operational `tests/` suite requires excluded legacy fixtures; it is not claimed to be the self-contained assessment suite. Use the explicit `test_assessment` command above. Environment/account credentials must never be committed. Generated joblib files must not be loaded from untrusted sources.
+
+## 中文说明
+
+本仓库用于论文历史复现，不是日常最新行情系统。使用 Python 3.12，按上面的命令安装固定依赖，再运行 `test_assessment` 和 `reproduce.py`。冻结数据截至 2026 年 11 月 3 日；若数据缺失或哈希不符，程序会明确报错，不会沿用其他文件或假装“无信号”。运行成功后打开 `output/<本次运行>/historical/research_dashboard.html` 查看中文页面。论文签名、导师指导表、账户和密钥不公开。
+
+## Verification on 7 December 2026
+
+Installed the pinned requirements into a new isolated Windows virtual environment (Python 3.12.16); `pip check` reported no broken requirements. All **8 assessment tests passed**. A complete offline run matched **20 historical combinations, 152 metric values and 6 bootstrap values** to the saved frozen references. A separate reconstruction passed **94 metric/prediction checks**. See `ASSESSMENT_VERIFICATION.json` for the machine-readable result and `ASSESSMENT_MANIFEST.json` for the published file hashes. These checks verify reproducibility, not methodological superiority or historical release-time availability. The legacy operational test suite was not rerun as part of this assessment verification.
